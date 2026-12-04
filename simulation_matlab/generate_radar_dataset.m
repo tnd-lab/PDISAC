@@ -18,8 +18,8 @@
 %   Z_rd = C + D (symbols b, noise N) and Z_rd_alt = C + D' (symbols b', noise N'),
 %   Z_mix = C + sqrt(1-M).*D + sqrt(M).*D', where D - D' comes from other data
 %   symbols and other noise. Both realisations are physically realisable maps with
-%   identical targets and the same label, so the mixed map keeps the label and
-%   the second-order statistics of a nominal map for any mask M.
+%   identical targets and the same label, so the mixed map keeps the label. It keeps
+%   the variance of a nominal map only for a mask M independent of D and D'.
 %
 % SCENES
 %   Per scene (RAN index): cfg.fixed_targets moving targets + the UE (appended as

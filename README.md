@@ -8,7 +8,7 @@ Reference implementation of **PDISAC**, a monostatic PMCW integrated sensing and
 
 ## Abstract
 
-We propose Probabilistic Denoising ISAC (PDISAC) for stochastic, cluttered mobile environments characterized by a geometry-based channel model. The approach integrates a probabilistic denoising stage with a **multi-bit slot-partitioned ISAC waveform**, where multiple bits are embedded by partitioning each subsequence into alternating pilot and data slots for symbol-level spreading. Embedding multiple bits increases throughput but introduces data-dependent sidelobes into the RD heatmap, degrading sensing performance. Instead of modifying the matched-filter (MF) receiver, we develop a lightweight RD probabilistic denoising network (**RDPDNet**) with an **adversarial frequency-mixup (AFM)** mechanism that encourages the network to suppress these sidelobes and thermal noise. The system performance is further characterized through an analytical lower bound, a semi-analytical bit error rate (BER), and the average achievable rate, linking the slot allocation and sequence length to sensing and communication performance. Results in an urban geometry show that RDPDNet suppresses data-induced sidelobes and reduces the root mean square error (RMSE) at medium SNR, and at high SNR when data are embedded. At high SNR, allocating more data slots improves the achievable rate but degrades the BER, whereas embedding data, regardless of the allocation, lowers the detection probability and increases the RMSE relative to a data-free waveform.
+We propose Probabilistic Denoising ISAC (PDISAC) for stochastic, cluttered mobile environments characterized by a geometry-based channel model. The approach integrates a probabilistic denoising stage with a **multi-bit slot-partitioned ISAC waveform**, where multiple bits are embedded by partitioning each subsequence into alternating pilot and data slots for symbol-level spreading. Embedding multiple bits increases throughput but introduces data-dependent sidelobes into the RD heatmap, degrading sensing performance. Instead of modifying the matched-filter (MF) receiver, we develop a lightweight RD probabilistic denoising network (**RDPDNet**) with an **adversarial frequency-mixup (AFM)** mechanism that encourages the network to suppress these sidelobes and thermal noise. The system performance is further characterized through an analytical lower bound, a semi-analytical bit error rate (BER), and an average rate under a Gaussian-equivalent interference approximation, linking the slot allocation and sequence length to sensing and communication performance. Results in an urban geometry show that RDPDNet suppresses data-induced sidelobes and reduces the root mean square error (RMSE) at medium SNR, and at high SNR when data are embedded. At high SNR, allocating more data slots improves the rate but degrades the BER, whereas embedding data, regardless of the allocation, lowers the detection probability and increases the RMSE relative to a data-free waveform.
 
 ## Repository layout
 
@@ -71,7 +71,7 @@ Each run writes `exps/<model>_<afm|no_afm>/fold_1/checkpoints/best_checkpoint.pt
 main5a_sensing_sweep          % RMSE vs N_chip, N_prbs
 main5b_detection_vs_nbit      % P_fa, P_d, ROC
 main5c_bcrb_check             % RMSE vs BCRB (several runs, see simulation_matlab/README.md)
-main7_comm_analysis           % BER and achievable rate
+main7_comm_analysis           % BER and average rate
 channel_com                   % LOS / NLOS channel distribution
 check_gamma_gof               % goodness of fit of the NLOS power
 ```
@@ -99,7 +99,7 @@ main8_main                    % pipeline figures, result figures, table of RMSE 
 | Complexity table | `alg_pdisac/scripts/test/complexity_table.py` | same script |
 | Goodness of fit of the NLOS power | `check_gamma_gof` | `main8_main` STEP 6d |
 | LOS / NLOS channel distribution | `channel_com` | `main8_main` STEP 6b |
-| BER and achievable rate | `main7_comm_analysis` | `main8_main` STEP 6a |
+| BER and average rate | `main7_comm_analysis` | `main8_main` STEP 6a |
 
 ## Details
 

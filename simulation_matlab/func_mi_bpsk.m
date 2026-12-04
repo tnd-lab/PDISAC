@@ -1,5 +1,5 @@
 function C = func_mi_bpsk(g_in)
-%FUNC_MI_BPSK  BPSK-input achievable rate of the despread data-slot channel.
+%FUNC_MI_BPSK  Binary-input rate (mutual information) of the despread data-slot channel (Gaussian-equivalent interference).
 %   C = FUNC_MI_BPSK(g_in) returns, element-wise,
 %
 %       C = 1 - E_u[ log2(1 + exp(-4*g - 2*sqrt(2*g)*u)) ],   u ~ N(0,1),

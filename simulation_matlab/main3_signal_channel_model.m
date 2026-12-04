@@ -86,7 +86,7 @@ H_com_los_all = zeros(N_block+1, N_ue_ant, N_tx_ant);
 H_com_nlos_all = zeros(N_block+1, N_ue_ant, N_tx_ant, N_ref_tars);
 % Per-block LOS / NLOS propagation delays [s]. main7_comm_analysis uses the
 % NLOS-minus-LOS lag of every reflected path to evaluate the correlation
-% c_m = p_even^H p_even^(m) in the BER / achievable-rate SINR.
+% c_m = p_even^H p_even^(m) in the BER / rate SINR.
 Delay_los_all  = zeros(N_block+1, 1);
 Delay_nlos_all = zeros(N_block+1, N_ref_tars);
 
@@ -108,6 +108,10 @@ for i = 1:N_block
     %---------%
     % Moving Target Sensing channel (N_rx_ant x N_tx_ant x N_tars)
     [H_sen_tars, Range_tars, Radial_tars_vel] = h_sen_tars(N_tars, Current_Tars_position, Tars_rcs, Current_Tars_vel, Tx_position, N_tx_ant, Rx_position, N_rx_ant, P_tx, G_tx, G_rx, Lambda, fc, T_step);
+    % optional reflection phase phi_m of each target
+    if exist('Tars_phase', 'var') && ~isempty(Tars_phase)
+        H_sen_tars = H_sen_tars .* reshape(exp(1j * Tars_phase), 1, 1, []);
+    end
     % Static scatterers sensing channel (N_rx_ant x N_tx_ant x N_scats)
     [H_sen_scats, Range_scats, Radial_scats_vel] = h_sen_tars(N_scats, Current_Scats_position, Scats_rcs, Current_Scats_vel, Tx_position, N_tx_ant, Rx_position, N_rx_ant, P_tx, G_tx, G_rx, Lambda, fc, T_step);
 

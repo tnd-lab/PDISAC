@@ -3,10 +3,11 @@ RDPDNet trained with adversarial frequency-mixup (AFM).
 
 Two independent realisations of the same scene, Z_rd (symbols b, noise N) and Z_rd_alt
 (b', N'), share the clean part C and differ in the disturbance: Z_rd = C + D, Z_rd_alt = C + D'.
-  * Variance-preserving cellwise mixing (utils/afm_util.mix_realizations):
-        Z_mix = C + sqrt(1 - M_afm) * D + sqrt(M_afm) * D',   M_afm = M_mask * (1 - M_tars),
-    so every cell keeps the second-order statistics of a nominal map and the mask only
-    selects which realisation appears where; the target support is never mixed.
+  * Cellwise mixing (utils/afm_util.mix_realizations):
+        Z_mix = C + sqrt(1 - M_afm) * D + sqrt(M_afm) * D',   M_afm = M_mask * (1 - M_tars).
+    A mask independent of (D, D') keeps the variance of a nominal map in every cell; the
+    learned mask depends on D' - D, so the mixed disturbance can be stronger (at most
+    |D|^2 + |D'|^2 per cell); the target support is never mixed.
   * The adversary (MaskNet, 4 input channels) sees [Z_rd_hat, Z_rd_alt - Z_rd] and is trained with
         L_mask = -||f_den^infer(Z_mix) - Z_prbs||^2 + lambda_mask * ||M_mask||^2 ,
     lambda_mask = mask_weight in the config.
@@ -129,7 +130,7 @@ if __name__ == "__main__":
 
                 # ---------- Step 1: denoiser ----------------------------------
                 model_opt.zero_grad()
-                # f_den^train (teacher forcing): L_rec + L_KL is the ELBO of Prop. 1
+                # f_den^train (teacher forcing): L_rec + L_KL is a surrogate of the variational bound (layerwise KL)
                 Z_rd_hat, kls = model(Z_rd, Z_rd_prbs)
                 # f_den^infer (with gradient): the map used at run time; it enters L_rec_inf
                 # and, detached, is the denoised map the adversary acts on (the

@@ -4,7 +4,7 @@
 % the per-stage figures. STEP 6 renders the result figures of the paper from
 % the statistics in exported_statistics/ (each sub-step is skipped with a
 % warning if its file is missing):
-%   6a  BER and BPSK-input achievable rate          <- main7_comm_analysis
+%   6a  BER and average rate                        <- main7_comm_analysis
 %   6b  LOS / NLOS channel distribution             <- channel_com
 %   6c  RMSE vs N_chip / N_prbs                     <- main5a_sensing_sweep
 %   6d  goodness of fit of P_nlos                   <- check_gamma_gof
@@ -98,13 +98,13 @@ LS_THEO = '-';   LW_THEO = 1.8;
 LS_NUM  = '--';  LW_NUM  = 1.3;
 
 % ---------------------------------------------------------------------
-%  STEP 6a — Communication BER & achievable rate                     (Sec. V)
+%  STEP 6a — Communication BER & average rate                       (Sec. V)
 %  From exported_statistics/statistics_communication.csv (main7_comm_analysis):
 %    Fig 1  fig_ber_nsym      BER vs. N_bit^prbs (avg over UE, MC, SNR)
 %    Fig 2  fig_ber_snr_nsym  BER vs. SNR per N_bit^prbs (perfect tau_ue and h_com, + theory)
 %    Fig 3  fig_ber_snr       BER vs. SNR (avg over UE, MC, N_bit^prbs)
-%    Fig 4  fig_cap_nsym      BPSK-input achievable rate vs. N_bit^prbs (bits/sequence + bits/s)
-%    Fig 5  fig_cap_snr_nsym  BPSK-input achievable rate vs. SNR per N_bit^prbs (bits/sequence + bits/s)
+%    Fig 4  fig_cap_nsym      Average rate (Gaussian-equivalent channel) vs. N_bit^prbs (bits/sequence + bits/s)
+%    Fig 5  fig_cap_snr_nsym  Average rate (Gaussian-equivalent channel) vs. SNR per N_bit^prbs (bits/sequence + bits/s)
 %  Numerical BER in four variants: estimated or perfect UE delay tau_ue and
 %  estimated or perfect channel h_com,i.
 %  Style: theory = solid line; numerical = dashed line + markers.
@@ -210,7 +210,7 @@ if isfile(comm_csv)
     savefig(gcf, fullfile(fig_dir,'fig_ber_snr.fig'));
     exportgraphics(gcf, fullfile(fig_dir,'fig_ber_snr.pdf'), 'ContentType','vector');
 
-    % ---- Fig 4: BPSK-input achievable rate vs. N_bit^prbs --------------
+    % ---- Fig 4: Average rate vs. N_bit^prbs ----------------------------
     %  Ensemble-average rate, both units on a dual y-axis. x-axis and style
     %  as Fig 1 (fig_ber_nsym): log x with ticks at N_sym_list,
     %  numerical = dashed + marker, theory = solid.
@@ -243,7 +243,7 @@ if isfile(comm_csv)
 
     % --- right axis: bits/second (left axis rescaled by 1/T_prbs) ---
     yyaxis(ax,'right');
-    ylabel(ax, '$\bar{\mathcal{C}}_{\mathrm{net}}$ (bits/s)');
+    ylabel(ax, '$\bar{\mathcal{C}}_{\mathrm{sec}}$ (bits/s)');
     ax.YAxis(2).Color = col.black;
 
     yyaxis(ax,'left');  yl = ylim(ax);
@@ -254,12 +254,12 @@ if isfile(comm_csv)
     xticks(ax, N_sym_list); xticklabels(ax, string(N_sym_list));
     xlim(ax, [min(N_sym_list) max(N_sym_list)]);
     xlabel(ax, '$N_{\mathrm{bit}}^{\mathrm{prbs}}$');
-    title(ax, 'BPSK-Input Achievable Rate vs. $N_{\mathrm{bit}}^{\mathrm{prbs}}$');
+    title(ax, 'Rate vs. $N_{\mathrm{bit}}^{\mathrm{prbs}}$');
     legend(ax, 'Location','northwest','Box','on','FontSize',11);
     savefig(gcf, fullfile(fig_dir,'fig_cap_nsym.fig'));
     exportgraphics(gcf, fullfile(fig_dir,'fig_cap_nsym.pdf'), 'ContentType','vector');
 
-    % ---- Fig 5: BPSK-input achievable rate vs. SNR per N_bit^prbs -----
+    % ---- Fig 5: Average rate vs. SNR per N_bit^prbs -------------------
     %  Same quantities and dual y-axis as Fig 4, x-axis = SNR; one colour
     %  per N_bit^prbs as in Fig 2 (numerical = dashed + marker, theory = solid,
     %  dotted = ceiling N_bit^prbs). Log y-axis on both sides.
@@ -292,7 +292,7 @@ if isfile(comm_csv)
     ylabel(ax, '$\bar{\mathcal{C}}_{\mathrm{seq}}$ (bits/sequence)');
     ax.YAxis(1).Color = col.black;
     yyaxis(ax,'right');
-    ylabel(ax, '$\bar{\mathcal{C}}_{\mathrm{net}}$ (bits/s)');
+    ylabel(ax, '$\bar{\mathcal{C}}_{\mathrm{sec}}$ (bits/s)');
     ax.YAxis(2).Color = col.black;
     % log y: the curves span about 1e-2 (low SNR) to 1e2 bits/sequence
     c_all = [G5.mean_Cap_Seq_Numerical; G5.mean_Cap_Seq_Theoretical];
@@ -306,8 +306,8 @@ if isfile(comm_csv)
     yyaxis(ax,'right'); set(ax, 'YScale','log');  ylim(ax, yl / T_prbs);
     yyaxis(ax,'left');
     xlabel(ax, '$\mathrm{SNR}_{\mathrm{Tx}}$ (dB)');
+    title(ax, 'Rate vs. SNR');
     xlim(ax, [min(T.SNR_dB) max(T.SNR_dB)]);
-    title(ax, 'BPSK-Input Achievable Rate vs. SNR');
     legend(ax, 'Location','southeast','Box','on','FontSize',10,'NumColumns',2);
     savefig(gcf, fullfile(fig_dir,'fig_cap_snr_nsym.fig'));
     exportgraphics(gcf, fullfile(fig_dir,'fig_cap_snr_nsym.pdf'), 'ContentType','vector');
@@ -908,7 +908,13 @@ if isfile(bcrb_csv_ml)
         set(gca, 'YScale', 'log');
         xlim([min(xb) max(xb)]);  xticks(xb);
         xlabel('$\mathrm{SNR}_{\mathrm{Tx}}$ (dB)');  ylabel(ylab);
-        legend(hh, 'Location', 'southoutside', 'NumColumns', 3, 'Box', 'on', 'FontSize', 10);
+        % legend: one column per estimator (Theory + Conventional | RDPDNet | DnCNN), each model's
+        % w/o-AFM curve below its own inputs; MATLAB fills the columns top to bottom, and the
+        % stable sort keeps the input order inside a column (hh itself is unchanged for the inset)
+        nm  = string(arrayfun(@(h) h.DisplayName, hh, 'UniformOutput', false));
+        grp = 1*startsWith(nm, 'Conventional') + 2*startsWith(nm, 'RDPDNet') + 3*startsWith(nm, 'DnCNN');
+        [~, ord] = sort(grp);
+        legend(hh(ord), 'Location', 'southoutside', 'NumColumns', 3, 'Box', 'on', 'FontSize', 10);
         add_rmse_zoom(gca, hh, xb, BCRB_ZOOM.snr, BCRB_ZOOM.pos, col.gray);
         savefig(gcf, fullfile(fig_dir, [fname '.fig']));
         exportgraphics(gcf, fullfile(fig_dir, [fname '.pdf']), 'ContentType', 'vector');

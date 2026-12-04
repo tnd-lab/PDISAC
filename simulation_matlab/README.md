@@ -88,7 +88,7 @@ generate_radar_dataset
 main5a_sensing_sweep          % RMSE vs N_chip, N_prbs
 main5b_detection_vs_nbit      % P_fa, P_d, ROC
 main5c_bcrb_check             % RMSE vs BCRB: the runs of the table above
-main7_comm_analysis           % BER and achievable rate
+main7_comm_analysis           % BER and average rate
 channel_com                   % LOS / NLOS channel distribution
 check_gamma_gof               % goodness of fit of the NLOS power
 

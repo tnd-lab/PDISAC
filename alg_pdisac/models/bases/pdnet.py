@@ -9,9 +9,10 @@ Z_rd enters only through the extractor prior p(z_L | Z_rd).
 
 Design choices:
   (1) GroupNorm (per-sample normalisation, identical in train and eval).
-  (2) ELBO-consistent top level: with teacher forcing every latent of the ELBO is drawn
-      from q, so the decoder starts from z_L ~ q(z_L | z_{L-1}); the extractor prior
-      enters only through D_KL( q(z_L | z_{L-1}) || p(z_L | Z_rd) ).
+  (2) Teacher-forced top level: in training every latent is drawn from q, so the decoder
+      starts from z_L ~ q(z_L | z_{L-1}); the extractor prior enters only through
+      D_KL( q(z_L | z_{L-1}) || p(z_L | Z_rd) ). The layerwise KL loss is a tractable
+      surrogate of the joint KL of the variational bound, not the joint KL itself.
   (3) Linear output layers (GaussianHead and reconstruction).
 
 Training path  f_den^train(Z_rd, Z_rd_prbs): forward(), returns Zhat and the L KL terms.
@@ -168,7 +169,7 @@ class RDPDNet(nn.Module):
         input_shape=(2, 256, 256),
         hidden_channel=32,
         level=3,
-        teacher_forcing=True,        # all ELBO latents drawn from q in training
+        teacher_forcing=True,        # all latents drawn from q in training (layerwise-KL surrogate)
         sample_at_inference=False,   # False: propagate means (deterministic denoiser)
     ):
         super().__init__()

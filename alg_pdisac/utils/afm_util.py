@@ -3,7 +3,7 @@ afm_util — shared pieces of the AFM training scripts
 (scripts/train/train_pdnet_afm.py, scripts/train/train_dncnn_afm.py) and of
 scripts/infer/afm_maps_mat.py.
 
-mix_realizations : variance-preserving cellwise mixing of two realisations of the same scene,
+mix_realizations : cellwise mixing of two realisations of the same scene,
                    Z_mix = C + sqrt(1 - M_afm) D + sqrt(M_afm) D'.
 mask_coverage    : realised mean of M_afm over the non-target region.
 AfmLogger        : per-epoch CSV (afm_evidence.csv) with the mask coverage and
@@ -88,7 +88,7 @@ def clean_component(Z, Z_prbs, eps=1e-12):
 
 
 def mix_realizations(Z_rd, Z_rd_alt, Z_rd_prbs, M_afm, eps=1e-6):
-    """Variance-preserving cellwise mixing Z_mix = C + sqrt(1-M) D + sqrt(M) D'."""
+    """Cellwise mixing Z_mix = C + sqrt(1-M) D + sqrt(M) D' (variance preserved only for a mask independent of D, D')."""
     C = clean_component(Z_rd, Z_rd_prbs)
     D = Z_rd - C
     D_alt = Z_rd_alt - clean_component(Z_rd_alt, Z_rd_prbs)

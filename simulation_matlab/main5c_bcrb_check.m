@@ -11,6 +11,9 @@
 % with disjoint range windows W_m; azimuth is drawn independently of (r_m, v_m), and
 % the gain magnitude |alpha_m| = sqrt(P_tx G_tx A_e RCS_m) follows the raised cosine on
 % [|alpha|_min, |alpha|_max] (from target_rcs_range), so p(Theta) = p(Psi) p(|alpha|) (2 pi)^-N.
+% The phase phi_m = arg alpha_m (reflection phase) is drawn i.i.d. U[0, 2 pi) per scene from its
+% own random stream (Tars_phase, applied in main3), on top of the propagation phase
+% exp(-j 4 pi r_m / lambda); the scenes, symbols and noise are those of the run without it.
 % Adjacent prior supports are separated by more than the CA-CFAR window (N_g + N_t bins)
 % in range or Doppler, so the local-maximum selection cannot mask a target (assert).
 % The last target is the UE (main3 needs a UE). Velocities are radial.
@@ -126,7 +129,7 @@ USE_DENOISER   = true;           % true: add the denoiser chains (Python, config
 DENOISER_MODELS = "pdnet,pdnet_noafm,dncnn,dncnn_noafm";             % "" = every model of inference.json with a checkpoint, or "pdnet,dncnn"
 DENOISER_LS_MODELS = "pdnet,dncnn";  % subset of DENOISER_MODELS also fed the data + LS map ("" = none)
 SEED     = 5150000;
-N_SCENE  = 150;                    % scenes (alpha, D, clutter, Psi) per SNR
+N_SCENE  = 300;                    % scenes (alpha, D, clutter, Psi) per SNR
 K_PRIOR  = 16;                    % prior samples of (Psi, phi) per scene for E[F]
 R_BAR    = [25 40 55 70 85];      % window centres [m]   (disjoint, L_R = 10 m)
 V_BAR    = [-15 15 -35 35 -55];   % window centres [m/s]: away from zero Doppler; range-adjacent
@@ -261,6 +264,10 @@ for s = 1:N_SCENE
     Scats_rcs = 10.^((scat_rcs_db(1) + diff(scat_rcs_db) * rand(1, N_scats)) / 10);
     if NO_CLUTTER, Scats_rcs(:) = 0; end            % same random stream, no clutter echo
     w_amp = sqrt(Tars_rcs * G_tx * A_e);              % |alpha_m| / sqrt(P_tx)
+    % reflection phase phi_m ~ U[0, 2 pi) (prior of Proposition 1), separate stream: the
+    % global stream (scenes, symbols, noise, prior samples of the bound) is unchanged
+    phi_true   = 2*pi * rand(RandStream('twister', 'Seed', SEED + s + 7e6), 1, N_TARS);
+    Tars_phase = phi_true;                            % read by main3_signal_channel_model
     tru_r(s, :) = r_true;  tru_v(s, :) = v_true;  tru_a(s, :) = w_amp;
     if USE_DENOISER, RD_in = complex(zeros(n_grp*n_snr, N_chip, N_block, 'single')); end
 
@@ -276,7 +283,7 @@ for s = 1:N_SCENE
             D_nodata = reshape(Data_Tx_no_data(:, :, 1), N_block, N_chip);
             if s == 1
                 check_echo(D_data, Data_Tx, r_true, v_true, Tars_position, Tars_rcs, Tars_vel, ...
-                    w_amp * sqrt(P_tx), Tx_position, N_tx_ant, Rx_position, N_rx_ant, P_tx, ...
+                    w_amp .* exp(1j*phi_true) * sqrt(P_tx), Tx_position, N_tx_ant, Rx_position, N_rx_ant, P_tx, ...
                     G_tx, G_rx, Lambda, fc, T_chip, T_pmcw, eta, c, N_PAD);
             end
             Fbar = zeros(4*N_TARS, 4*N_TARS, 3);     % data, nodata, raw data (no Pi_A)
@@ -538,6 +545,7 @@ savefig(gcf, fullfile(fig_dir, ['fig_bcrb_check' tag '.fig']));
 exportgraphics(gcf, fullfile(fig_dir, ['fig_bcrb_check' tag '.pdf']), 'ContentType', 'vector');
 fprintf('Wrote %s and fig_bcrb_check%s\n', fullfile(stat_dir, ['statistics_bcrb_check' tag '.csv']), tag);
 clear NBIT_EXT                                 % a later plain run uses main1 again
+clear Tars_phase                               % other drivers keep phi_m = 0
 
 
 % =====================================================================
@@ -788,7 +796,8 @@ end
 
 function check_echo(D, Data_Tx, r, v, pos, rcs, vel, alpha, Tx_position, N_tx_ant, Rx_position, ...
                     N_rx_ant, P_tx, G_tx, G_rx, Lambda, fc, T_chip, T_pmcw, eta, c, N_pad)
-% (i) alpha_m * S_m (bound model) vs. the simulator echo h_sen_tars * func_get_x_delay_frac.
+% (i) alpha_m * S_m (bound model, alpha_m = |alpha_m| e^{j phi_m}) vs. the simulator echo
+%     h_sen_tars * e^{j phi_m} * func_get_x_delay_frac.
     [N_block, ~] = size(D);
     blocks = unique([1, round(N_block/2), N_block]);
     err = zeros(size(blocks));  ref = zeros(size(blocks));
@@ -799,6 +808,7 @@ function check_echo(D, Data_Tx, r, v, pos, rcs, vel, alpha, Tx_position, N_tx_an
             S_i = alpha(m) / (4*pi*r(m)^2) * exp(-1j*eta*r(m)) * exp(-1j*eta*v(m)*i*T_pmcw) * Q(:, i);
             H = h_sen_tars(1, pos(:, m), rcs(m), vel(:, m), Tx_position, N_tx_ant, Rx_position, ...
                            N_rx_ant, P_tx, G_tx, G_rx, Lambda, fc, i*T_pmcw);
+            H = H * exp(1j*angle(alpha(m)));      % reflection phase phi_m, as applied in main3
             X = func_get_x_delay_frac(Data_Tx, i, 2*r(m)/c, T_chip);     % N_chip x N_tx_ant
             Y_sim = (H(:, :, 1) * X.').';
             err(ib) = err(ib) + norm(Y_sim - S_i)^2;  ref(ib) = ref(ib) + norm(Y_sim)^2;

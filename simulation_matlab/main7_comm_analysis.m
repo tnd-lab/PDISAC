@@ -1,5 +1,5 @@
 % MAIN7_COMM_ANALYSIS  Communication sweep: BER, net throughput and
-% BPSK-input achievable rate, Monte-Carlo (realised channel) against the
+% Average rate (Gaussian-equivalent channel), Monte-Carlo (realised channel) against the
 % closed forms (Sec. V numerical results).
 % -------------------------------------------------------------------------
 % Loops over random UE realisations x N_bit^prbs (symbols_per_block) x SNR_Tx x
@@ -21,7 +21,7 @@
 %                      Theoretical: func_ana_net, semi-analytical from the
 %                      realised channel of the trial (despread SINR per data
 %                      slot -> Q-function).
-%   Achievable rate    BPSK-input rate (func_mi_bpsk) of the despread SINR
+%   Average rate       binary-input rate (func_mi_bpsk) of the despread SINR
 %                      gamma_{k,i} of each data slot (the same SINR as the BER
 %                      analysis):
 %                        C_seq^(i) = sum_{k=1}^{N_bit^prbs} C_BPSK(gamma_{k,i})
@@ -40,7 +40,7 @@
 % Outputs:
 %   exported_statistics/statistics_communication.csv   one row per trial:
 %       UE position/velocity, SNR, the four numerical BERs, theoretical BER,
-%       numerical/theoretical net throughput and achievable rate, Gamma K and
+%       numerical/theoretical net throughput and average rate, Gamma K and
 %       theta; read by main8_main STEP 6a
 %   fig_exported/fig_cap_seq_snr_nsym.fig / .png   Cbar_seq vs. SNR_Tx
 %   fig_exported/fig_cap_net_snr_nsym.fig / .png   Cbar_net vs. SNR_Tx
@@ -177,7 +177,7 @@ for idx_ran = 1:N_ran
                     Delay_los_all, Delay_nlos_all, T_chip);
                 net_theorectical_all(idx_snr, idx_mc, idx_ran, idx_nsym) = net_theo;
 
-                % --- BPSK-input achievable rate (Cbar_seq, Cbar_net) ---
+                % --- Average rate (Cbar_seq, Cbar_net) ---
                 % Numerical: from the realised channel of this trial.
                 [Cseq_num, Cnet_num] = func_cap_seq(H_com_los_all, H_com_nlos_all, C_w_time, Data_Tx_pad, ...
                     Noise_power_com, N_block, N_ref_tars, L_slot_per_sym, N_sym_per_block, T_pmcw, ...
@@ -379,7 +379,7 @@ end
 
 function [Cbar_seq, Cbar_net] = func_cap_seq(H_com_los_all, H_com_nlos_all, C_w_time, Data_Tx_pad, ...
         Noise_power_com, N_block, N_ref_tars, L_slot_per_sym, N_sym_per_block, T_prbs, Delay_los_all, Delay_nlos_all, T_chip)
-    % FUNC_CAP_SEQ  Numerical BPSK-input achievable rate from the realised channel.
+    % FUNC_CAP_SEQ  Numerical average rate from the realised channel.
     % Evaluated directly from the geometry-realised channel of this Monte-Carlo
     % trial, with the same despread SINR gamma_{k,i} as func_ana_net (signal
     % gain L^2, noise gain L):
@@ -430,7 +430,7 @@ end
 
 function [Cbar_seq, Cbar_net] = func_ana_cap_closeform(C_w_time, P_tx, G_tx, G_ue, L_slot_per_sym, N_bit_prbs, N_ref_tars, ...
         Noise_power_com, UE_position, Lambda, N_tars, N_scats, Region_of_interest, T_prbs, T_chip)
-    % FUNC_ANA_CAP_CLOSEFORM  Theoretical BPSK-input achievable rate.
+    % FUNC_ANA_CAP_CLOSEFORM  Theoretical average rate (Gamma model).
     % E[C_BPSK(gamma)] with gamma = C / (P_nlos + N) and the aggregate NLOS
     % power P_nlos ~ Gamma(K, theta), then scaled by the N_bit^prbs data slots
     % per sequence and normalised by T_prbs:

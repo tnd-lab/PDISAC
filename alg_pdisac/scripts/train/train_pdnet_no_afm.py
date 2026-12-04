@@ -100,7 +100,7 @@ if __name__ == "__main__":
                 M_tars = M_tars.to(device)                 # target support of eq_L_rec
 
                 model_opt.zero_grad()
-                # f_den^train (teacher forcing): L_rec + L_KL is the ELBO of Prop. 1
+                # f_den^train (teacher forcing): L_rec + L_KL is a surrogate of the variational bound (layerwise KL)
                 Z_rd_hat, kls = model(Z_rd, Z_rd_prbs)
                 # f_den^infer (with gradient): the map used at run time
                 Z_rd_hat_inf = model.predict(Z_rd)
